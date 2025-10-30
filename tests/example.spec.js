@@ -8,6 +8,7 @@ const {
 
 test("Successfull authorization", async ({ page }) => {
   await page.goto("https://netology.ru/?modal=sign_in");
+  await page.click("text=Войти по почте");
   await page.getByPlaceholder("Email").fill(email);
   await page.getByPlaceholder("Пароль").fill(password);
   await page.getByTestId("login-submit-btn").click();
@@ -22,8 +23,9 @@ test("Unsuccessfull authorization", async ({ page }) => {
   await page.getByPlaceholder("Email").fill(invalidEmail);
   await page.getByPlaceholder("Пароль").fill(invalidPassword);
   await page.getByTestId("login-submit-btn").click();
-  await expect(
-    page.locator("text=Вы ввели неправильно логин или пароль"),
-  ).toBeVisible();
+  const error = await page.locator('[data-testid="login-error-hint"]');
+  await expect(error)
+    .toHaveText("Вы ввели неправильно логин или пароль")
+    .toBeVisible();
   await page.screenshot({ path: "./screenshots/unsuccessfulAuth.png" });
 });
